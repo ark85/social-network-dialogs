@@ -45,6 +45,8 @@ services:
       JWT_SECRET: ${JWT_SECRET}
       JWT_ACCESS_TOKEN_TTL: ${JWT_ACCESS_TOKEN_TTL}
 
+      SOCIAL_NETWORK_COUNTERS_URL: ${SOCIAL_NETWORK_COUNTERS_URL}
+
     depends_on:
       tarantool:
         condition: service_healthy
@@ -52,6 +54,7 @@ services:
     networks:
       - social_network
       - dialogs
+      - counters
 
     healthcheck:
       test: [ "CMD-SHELL", "curl -f http://social-network-dialogs-backend:8080/api/health-check/ping || exit 1" ]
@@ -195,3 +198,6 @@ networks:
   dialogs:
     external: true
     name: dialogs
+  counters:
+    external: true
+    name: counters
