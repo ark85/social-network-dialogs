@@ -19,6 +19,17 @@ dialogMessages:create_index('dialog_created', {
     if_not_exists = true,
 })
 
+local dialogReads = box.schema.space.create('dialog_reads', { if_not_exists = true })
+dialogReads:format({
+    { name = 'user_id', type = 'uuid' },
+    { name = 'dialog_id', type = 'uuid' },
+    { name = 'last_read_at', type = 'datetime' },
+})
+dialogReads:create_index('primary', {
+    parts = { 'user_id', 'dialog_id' },
+    if_not_exists = true,
+})
+
 local function replaceStoredFunction(functionName, functionBody)
     if box.func[functionName] ~= nil then
         box.schema.func.drop(functionName)
