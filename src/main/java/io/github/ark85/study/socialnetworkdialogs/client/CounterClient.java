@@ -7,14 +7,17 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 
 @FeignClient(name = "counter-client", url = "${social-network.counters.url}")
 public interface CounterClient {
 
-    @PostMapping("/operations")
+    @PostMapping("/counter/operations")
     ResponseEntity<Void> applyCounterOperation(
-            @RequestBody @Valid CounterOperationRequest counterOperationRequest);
+            @RequestBody @Valid CounterOperationRequest counterOperationRequest,
+            @RequestHeader("Authorization") String authorization);
 
-    @PostMapping(path = "/operations/{operationId}/compensate")
-    ResponseEntity<Void> compensateCounterOperation(@PathVariable String operationId);
+    @PostMapping(path = "/counter/operations/{operationId}/compensate")
+    ResponseEntity<Void> compensateCounterOperation(@PathVariable String operationId,
+                                                    @RequestHeader("Authorization") String authorization);
 }
