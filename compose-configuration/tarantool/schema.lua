@@ -30,6 +30,27 @@ dialogReads:create_index('primary', {
     if_not_exists = true,
 })
 
+local sagaLog = box.schema.space.create('saga_log', { if_not_exists = true })
+sagaLog:format({
+    { name = 'operation_id', type = 'uuid' },
+    { name = 'operation_type', type = 'string' },
+    { name = 'status', type = 'string' },
+    { name = 'message_id', type = 'uuid', is_nullable = true },
+    { name = 'user_id', type = 'uuid', is_nullable = true },
+    { name = 'dialog_id', type = 'uuid', is_nullable = true },
+    { name = 'last_read_at', type = 'datetime', is_nullable = true },
+    { name = 'unread_count', type = 'integer', is_nullable = true },
+})
+sagaLog:create_index('primary', {
+    parts = { 'operation_id' },
+    if_not_exists = true,
+})
+sagaLog:create_index('by_status', {
+    parts = { 'status', 'operation_id' },
+    unique = false,
+    if_not_exists = true,
+})
+
 local function replaceStoredFunction(functionName, functionBody)
     if box.func[functionName] ~= nil then
         box.schema.func.drop(functionName)
