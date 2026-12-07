@@ -1,6 +1,5 @@
 package io.github.ark85.study.socialnetworkdialogs.service;
 
-import io.github.ark85.study.socialnetworkdialogs.model.DialogMessage;
 import io.github.ark85.study.socialnetworkdialogs.model.api.response.DialogMessageGetResponse;
 import io.github.ark85.study.socialnetworkdialogs.model.api.response.DialogMessageSendResponse;
 import io.github.ark85.study.socialnetworkdialogs.repository.DialogRepository;
@@ -9,7 +8,6 @@ import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -19,12 +17,10 @@ import java.util.UUID;
 public class DialogService {
 
     private final DialogRepository dialogRepository;
+    private final DialogSendService dialogSendService;
 
-    public DialogMessageSendResponse sendMessage(UUID fromUserId, UUID toUserId, String text) {
-        UUID dialogId = DialogUtils.generateDialogId(fromUserId, toUserId);
-        DialogMessage dialogMessage = new DialogMessage(
-                null, dialogId, fromUserId, toUserId, text, LocalDateTime.now());
-        return new DialogMessageSendResponse(dialogRepository.createDialogMessage(dialogMessage));
+    public DialogMessageSendResponse sendMessage(UUID fromUserId, UUID toUserId, String text, String authorization) {
+        return new DialogMessageSendResponse(dialogSendService.sendMessage(fromUserId, toUserId, text, authorization));
     }
 
     public List<DialogMessageGetResponse> getDialogMessages(UUID fromUserId, UUID toUserId) {

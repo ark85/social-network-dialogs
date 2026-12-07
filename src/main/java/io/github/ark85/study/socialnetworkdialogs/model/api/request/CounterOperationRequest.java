@@ -19,4 +19,10 @@ public class CounterOperationRequest {
     @NotEmpty
     @Valid
     private List<CounterUpdateRequest> updates;
+
+    public CounterOperationRequest(
+            String operationId, String counterName, String entityId, String operationName, Long value) {
+        this.operationId = operationId;
+        this.updates = List.of(new CounterUpdateRequest(counterName, entityId, operationName, value));
+    }
 }

@@ -69,7 +69,42 @@ function(dialog_id, from_user_id, to_user_id, text, created_at)
     box.space.dialog_messages:insert({
         message_id, dialog_id, from_user_id, to_user_id, text, created_at
     })
+    box.space.saga_log:insert({
+        message_id,
+        'send',
+        'local_saved',
+        message_id,
+        to_user_id,
+        box.NULL,
+        box.NULL,
+        box.NULL
+    })
     return message_id
+end
+]])
+
+replaceStoredFunction('saga_mark_compensating', [[
+function(operation_id)
+    local saga_entry = box.space.saga_log:get(operation_id)
+    if saga_entry == nil then
+        return
+    end
+    if saga_entry.message_id ~= nil then
+        box.space.dialog_messages:delete(saga_entry.message_id)
+    end
+    box.space.saga_log:update(operation_id, {{ '=', 'status', 'compensating' }})
+    return 'compensating'
+end
+]])
+
+replaceStoredFunction('saga_mark_completed', [[
+function(operation_id)
+    local saga_entry = box.space.saga_log:get(operation_id)
+    if saga_entry == nil then
+        return
+    end
+    box.space.saga_log:update(operation_id, {{ '=', 'status', 'completed' }})
+    return 'completed'
 end
 ]])
 

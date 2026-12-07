@@ -1,5 +1,6 @@
 package io.github.ark85.study.socialnetworkdialogs.controller;
 
+import io.github.ark85.study.socialnetworkdialogs.configuration.JwtAuthenticationFilter;
 import io.github.ark85.study.socialnetworkdialogs.model.api.request.DialogMessageSendRequest;
 import io.github.ark85.study.socialnetworkdialogs.model.api.response.DialogMessageGetResponse;
 import io.github.ark85.study.socialnetworkdialogs.model.api.response.DialogMessageSendResponse;
@@ -25,9 +26,9 @@ public class DialogController {
     @PostMapping(path = "/{userId}/send")
     public ResponseEntity<DialogMessageSendResponse> sendMessage(
             @PathVariable UUID userId, @RequestBody @Valid DialogMessageSendRequest dialogMessageSendRequest,
-            Authentication authentication) {
+            Authentication authentication, @RequestHeader(JwtAuthenticationFilter.HEADER_NAME) String authorization) {
         return ResponseEntity.ok(dialogService.sendMessage(
-                UUID.fromString(authentication.getName()), userId, dialogMessageSendRequest.getText()));
+                UUID.fromString(authentication.getName()), userId, dialogMessageSendRequest.getText(), authorization));
     }
 
     @GetMapping(path = "/{userId}/list")
