@@ -31,6 +31,14 @@ public class DialogController {
                 UUID.fromString(authentication.getName()), userId, dialogMessageSendRequest.getText(), authorization));
     }
 
+    @PostMapping(path = "/{userId}/read")
+    public ResponseEntity<Void> readDialog(
+            @PathVariable UUID userId, Authentication authentication,
+            @RequestHeader(JwtAuthenticationFilter.HEADER_NAME) String authorization) {
+        dialogService.readDialog(UUID.fromString(authentication.getName()), userId, authorization);
+        return ResponseEntity.ok().build();
+    }
+
     @GetMapping(path = "/{userId}/list")
     public ResponseEntity<List<DialogMessageGetResponse>> getMessages(
             @PathVariable UUID userId, Authentication authentication) {
