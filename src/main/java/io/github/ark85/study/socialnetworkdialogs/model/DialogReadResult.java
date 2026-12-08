@@ -11,5 +11,5 @@ import java.util.UUID;
 @AllArgsConstructor
 public class DialogReadResult {
     private UUID operationId;
-    private Long unreadCount;
+    private long unreadCount;
 }

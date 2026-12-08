@@ -1,5 +1,6 @@
 package io.github.ark85.study.socialnetworkdialogs.repository;
 
+import io.github.ark85.study.socialnetworkdialogs.model.SagaEntry;
 import io.tarantool.client.box.TarantoolBoxClient;
 import io.tarantool.mapping.TarantoolResponse;
 import lombok.AllArgsConstructor;
@@ -15,16 +16,31 @@ public class SagaRepository {
     private final TarantoolBoxClient tarantoolClient;
 
     public void markSagaCompensating(UUID operationId) {
-        callSagaFunction("saga_mark_compensating", operationId);
+        callSagaFunction("saga_mark_compensating", List.of(operationId));
     }
 
     public void markSagaCompleted(UUID operationId) {
-        callSagaFunction("saga_mark_completed", operationId);
+        callSagaFunction("saga_mark_completed", List.of(operationId));
     }
 
-    private void callSagaFunction(String functionName, UUID operationId) {
+    public void markSagaCompensated(UUID operationId) {
+        callSagaFunction("saga_mark_compensated", List.of(operationId));
+    }
+
+    public SagaEntry takeSagaForRetry() {
+        TarantoolResponse<List<SagaEntry>> response = this.tarantoolClient
+                .call("saga_take_for_retry", List.of(), SagaEntry.class)
+                .join();
+        List<SagaEntry> sagaEntries = response.get();
+        if (sagaEntries == null || sagaEntries.isEmpty() || sagaEntries.getFirst() == null) {
+            return null;
+        }
+        return sagaEntries.getFirst();
+    }
+
+    private void callSagaFunction(String functionName, List<Object> functionArguments) {
         TarantoolResponse<List<String>> response = this.tarantoolClient
-                .call(functionName, List.of(operationId), String.class)
+                .call(functionName, functionArguments, String.class)
                 .join();
         List<String> statuses = response.get();
         if (statuses == null || statuses.isEmpty() || statuses.getFirst() == null) {
