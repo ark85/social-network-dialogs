@@ -7,7 +7,6 @@ import io.tarantool.mapping.TarantoolResponse;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Repository;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -17,16 +16,9 @@ public class DialogRepository {
 
     private final TarantoolBoxClient tarantoolClient;
 
-    public UUID createDialogMessage(DialogMessage dialogMessage) {
-        List<Object> messageFields = List.of(
-                dialogMessage.getDialogId(),
-                dialogMessage.getFromUserId(),
-                dialogMessage.getToUserId(),
-                dialogMessage.getText(),
-                dialogMessage.getCreationDateTime()
-        );
+    public UUID createDialogMessage(UUID dialogId, UUID fromUserId, UUID toUserId, String text) {
         TarantoolResponse<List<UUID>> response = this.tarantoolClient
-                .call("dialog_send", messageFields, UUID.class)
+                .call("dialog_send", List.of(dialogId, fromUserId, toUserId, text), UUID.class)
                 .join();
         List<UUID> messageIds = response.get();
         if (messageIds == null || messageIds.isEmpty() || messageIds.getFirst() == null) {
@@ -35,9 +27,9 @@ public class DialogRepository {
         return messageIds.getFirst();
     }
 
-    public DialogReadResult markDialogRead(UUID readerUserId, UUID dialogId, LocalDateTime readAt) {
+    public DialogReadResult markDialogRead(UUID readerUserId, UUID dialogId) {
         TarantoolResponse<List<DialogReadResult>> response = this.tarantoolClient
-                .call("dialog_read", List.of(readerUserId, dialogId, readAt), DialogReadResult.class)
+                .call("dialog_read", List.of(readerUserId, dialogId), DialogReadResult.class)
                 .join();
         List<DialogReadResult> readResults = response.get();
         if (readResults == null || readResults.isEmpty() || readResults.getFirst() == null) {

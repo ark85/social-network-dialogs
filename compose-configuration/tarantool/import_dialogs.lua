@@ -90,3 +90,16 @@ function import_dialog_messages(batchSize)
     ))
     return importedMessageCount, citusCount, tarantoolCount
 end
+
+function mark_dialog_messages_read()
+    local markedMessageCount = 0
+    for _, message in box.space.dialog_messages:pairs() do
+        local dialogReadEntry = box.space.dialog_reads:get({ message.to_user_id, message.dialog_id })
+        if dialogReadEntry == nil or dialogReadEntry.last_read_at < message.created_at then
+            box.space.dialog_reads:replace({ message.to_user_id, message.dialog_id, message.created_at })
+        end
+        markedMessageCount = markedMessageCount + 1
+    end
+    log.info('marked dialog messages as read: ' .. markedMessageCount)
+    return markedMessageCount
+end

@@ -66,10 +66,10 @@ local function replaceStoredFunction(functionName, functionBody)
 end
 
 replaceStoredFunction('dialog_send', [[
-function(dialog_id, from_user_id, to_user_id, text, created_at)
+function(dialog_id, from_user_id, to_user_id, text)
     local message_id = require('uuid').new()
     box.space.dialog_messages:insert({
-        message_id, dialog_id, from_user_id, to_user_id, text, created_at
+        message_id, dialog_id, from_user_id, to_user_id, text, require('datetime').now()
     })
     box.space.saga_log:insert({
         message_id,
@@ -90,7 +90,10 @@ replaceStoredFunction('saga_mark_compensating', [[
 function(operation_id)
     local saga_entry = box.space.saga_log:get(operation_id)
     if saga_entry == nil then
-        return
+        return 'finished'
+    end
+    if saga_entry.status ~= 'pending' then
+        return saga_entry.status
     end
     if saga_entry.operation_type == 'read' then
         if saga_entry.last_read_at == nil then
@@ -108,36 +111,37 @@ function(operation_id)
 end
 ]])
 
-replaceStoredFunction('saga_mark_completed', [[
+replaceStoredFunction('saga_complete', [[
 function(operation_id)
     local saga_entry = box.space.saga_log:get(operation_id)
     if saga_entry == nil then
-        return
+        return 'finished'
     end
     if saga_entry.status ~= 'pending' then
         return saga_entry.status
     end
-    box.space.saga_log:update(operation_id, {{ '=', 'status', 'completed' }})
-    return 'completed'
+    box.space.saga_log:delete(operation_id)
+    return 'finished'
 end
 ]])
 
-replaceStoredFunction('saga_mark_compensated', [[
+replaceStoredFunction('saga_complete_compensation', [[
 function(operation_id)
     local saga_entry = box.space.saga_log:get(operation_id)
     if saga_entry == nil then
-        return
+        return 'finished'
     end
     if saga_entry.status ~= 'compensating' then
         return saga_entry.status
     end
-    box.space.saga_log:update(operation_id, {{ '=', 'status', 'compensated' }})
-    return 'compensated'
+    box.space.saga_log:delete(operation_id)
+    return 'finished'
 end
 ]])
 
 replaceStoredFunction('dialog_read', [[
-function(user_id, dialog_id, read_at)
+function(user_id, dialog_id)
+    local read_at = require('datetime').now()
     local dialog_read_entry = box.space.dialog_reads:get({ user_id, dialog_id })
     local old_last_read_at = box.NULL
     if dialog_read_entry ~= nil then
@@ -188,7 +192,6 @@ function()
             })
             return {
                 operationId = saga_entry.operation_id,
-                operationType = saga_entry.operation_type,
                 status = saga_entry.status,
                 userId = saga_entry.user_id,
                 unreadMessagesChange = saga_entry.unread_messages_change

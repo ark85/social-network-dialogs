@@ -1,9 +1,7 @@
 package io.github.ark85.study.socialnetworkdialogs.service;
 
-import feign.FeignException;
 import io.github.ark85.study.socialnetworkdialogs.configuration.JwtAuthenticationFilter;
 import io.github.ark85.study.socialnetworkdialogs.model.SagaEntry;
-import io.github.ark85.study.socialnetworkdialogs.model.SagaOperationType;
 import io.github.ark85.study.socialnetworkdialogs.model.SagaStatus;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -37,19 +35,11 @@ public class SagaRecoveryService {
             sagaService.compensateSaga(sagaEntry.getOperationId(), authorization);
             return;
         }
-        try {
-            sagaService.applySaga(
-                    sagaEntry.getOperationId(),
-                    sagaEntry.getUserId(),
-                    sagaEntry.getUnreadMessagesChange(),
-                    authorization
-            );
-        } catch (FeignException exception) {
-            if (sagaEntry.getOperationType() == SagaOperationType.SEND) {
-                throw exception;
-            }
-            log.error("Failed to apply read saga {}", sagaEntry.getOperationId(), exception);
-            sagaService.compensateSaga(sagaEntry.getOperationId(), authorization);
-        }
+        sagaService.applySaga(
+                sagaEntry.getOperationId(),
+                sagaEntry.getUserId(),
+                sagaEntry.getUnreadMessagesChange(),
+                authorization
+        );
     }
 }

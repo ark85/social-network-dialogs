@@ -4,6 +4,7 @@ import io.github.ark85.study.socialnetworkdialogs.client.CounterClient;
 import io.github.ark85.study.socialnetworkdialogs.model.CounterName;
 import io.github.ark85.study.socialnetworkdialogs.model.CounterUpdateOperation;
 import io.github.ark85.study.socialnetworkdialogs.model.SagaEntry;
+import io.github.ark85.study.socialnetworkdialogs.model.SagaStatus;
 import io.github.ark85.study.socialnetworkdialogs.model.api.request.CounterOperationRequest;
 import io.github.ark85.study.socialnetworkdialogs.repository.SagaRepository;
 import lombok.AllArgsConstructor;
@@ -35,17 +36,20 @@ public class SagaService {
                 ),
                 authorization
         );
-        sagaRepository.markSagaCompleted(operationId);
+        sagaRepository.completeSaga(operationId);
     }
 
     public void compensateSaga(UUID operationId, String authorization) {
-        sagaRepository.markSagaCompensating(operationId);
+        String status = sagaRepository.markSagaCompensating(operationId);
+        if (!SagaStatus.COMPENSATING.getStatus().equals(status)) {
+            return;
+        }
         try {
             counterClient.compensateCounterOperation(operationId.toString(), authorization);
         } catch (RuntimeException exception) {
             log.error("Failed to compensate saga {}", operationId, exception);
             throw exception;
         }
-        sagaRepository.markSagaCompensated(operationId);
+        sagaRepository.completeSagaCompensation(operationId);
     }
 }

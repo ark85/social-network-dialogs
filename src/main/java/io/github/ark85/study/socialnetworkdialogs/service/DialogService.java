@@ -1,7 +1,6 @@
 package io.github.ark85.study.socialnetworkdialogs.service;
 
 import feign.FeignException;
-import io.github.ark85.study.socialnetworkdialogs.model.DialogMessage;
 import io.github.ark85.study.socialnetworkdialogs.model.DialogReadResult;
 import io.github.ark85.study.socialnetworkdialogs.model.api.response.DialogMessageGetResponse;
 import io.github.ark85.study.socialnetworkdialogs.model.api.response.DialogMessageSendResponse;
@@ -12,7 +11,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -27,9 +25,7 @@ public class DialogService {
 
     public DialogMessageSendResponse sendMessage(UUID fromUserId, UUID toUserId, String text, String authorization) {
         UUID dialogId = DialogUtils.generateDialogId(fromUserId, toUserId);
-        DialogMessage dialogMessage = new DialogMessage(
-                null, dialogId, fromUserId, toUserId, text, LocalDateTime.now());
-        UUID messageId = dialogRepository.createDialogMessage(dialogMessage);
+        UUID messageId = dialogRepository.createDialogMessage(dialogId, fromUserId, toUserId, text);
         try {
             sagaService.applySaga(messageId, toUserId, 1L, authorization);
         } catch (FeignException exception) {
@@ -40,8 +36,7 @@ public class DialogService {
 
     public void readDialog(UUID readerUserId, UUID otherUserId, String authorization) {
         UUID dialogId = DialogUtils.generateDialogId(readerUserId, otherUserId);
-        DialogReadResult dialogReadResult = dialogRepository.markDialogRead(
-                readerUserId, dialogId, LocalDateTime.now());
+        DialogReadResult dialogReadResult = dialogRepository.markDialogRead(readerUserId, dialogId);
         if (dialogReadResult.getUnreadCount() == 0) {
             return;
         }

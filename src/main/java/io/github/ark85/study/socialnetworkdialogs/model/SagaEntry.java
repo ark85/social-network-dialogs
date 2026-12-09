@@ -11,7 +11,6 @@ import java.util.UUID;
 @AllArgsConstructor
 public class SagaEntry {
     private UUID operationId;
-    private SagaOperationType operationType;
     private SagaStatus status;
     private UUID userId;
     private long unreadMessagesChange;
