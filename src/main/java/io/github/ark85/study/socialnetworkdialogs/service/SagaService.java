@@ -40,8 +40,9 @@ public class SagaService {
     }
 
     public void compensateSaga(UUID operationId, String authorization) {
-        String status = sagaRepository.markSagaCompensating(operationId);
-        if (!SagaStatus.COMPENSATING.getStatus().equals(status)) {
+        SagaStatus status = sagaRepository.markSagaCompensating(operationId);
+        if (status != SagaStatus.COMPENSATING) {
+            log.info("Skipping compensation for saga {} with status {}", operationId, status);
             return;
         }
         try {

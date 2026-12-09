@@ -8,7 +8,9 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum SagaStatus {
     PENDING("pending"),
-    COMPENSATING("compensating");
+    COMPENSATING("compensating"),
+    FINISHED("finished"),
+    OUTDATED("outdated");
 
     @JsonValue
     private final String status;

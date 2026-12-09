@@ -16,7 +16,7 @@ public class SagaRepository {
 
     private final TarantoolBoxClient tarantoolClient;
 
-    public String markSagaCompensating(UUID operationId) {
+    public SagaStatus markSagaCompensating(UUID operationId) {
         return callSagaFunction("saga_mark_compensating", List.of(operationId));
     }
 
@@ -39,11 +39,11 @@ public class SagaRepository {
         return sagaEntries.getFirst();
     }
 
-    private String callSagaFunction(String functionName, List<Object> functionArguments) {
-        TarantoolResponse<List<String>> response = this.tarantoolClient
-                .call(functionName, functionArguments, String.class)
+    private SagaStatus callSagaFunction(String functionName, List<Object> functionArguments) {
+        TarantoolResponse<List<SagaStatus>> response = this.tarantoolClient
+                .call(functionName, functionArguments, SagaStatus.class)
                 .join();
-        List<String> statuses = response.get();
+        List<SagaStatus> statuses = response.get();
         if (statuses == null || statuses.isEmpty() || statuses.getFirst() == null) {
             throw new IllegalStateException(functionName + " returned no status");
         }

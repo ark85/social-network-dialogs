@@ -39,7 +39,8 @@ sagaLog:format({
     { name = 'message_id', type = 'uuid', is_nullable = true },
     { name = 'user_id', type = 'uuid', is_nullable = true },
     { name = 'dialog_id', type = 'uuid', is_nullable = true },
-    { name = 'last_read_at', type = 'datetime', is_nullable = true },
+    { name = 'previous_last_read_at', type = 'datetime', is_nullable = true },
+    { name = 'read_at', type = 'datetime', is_nullable = true },
     { name = 'unread_messages_change', type = 'integer' },
     { name = 'retry_at', type = 'datetime' },
 })
@@ -79,6 +80,7 @@ function(dialog_id, from_user_id, to_user_id, text)
         to_user_id,
         box.NULL,
         box.NULL,
+        box.NULL,
         1,
         require('datetime').now():add({ sec = ]] .. sagaRetryDelaySeconds .. [[ })
     })
@@ -96,13 +98,17 @@ function(operation_id)
         return saga_entry.status
     end
     if saga_entry.operation_type == 'read' then
-        if saga_entry.last_read_at == nil then
+        local dialog_read_entry = box.space.dialog_reads:get({ saga_entry.user_id, saga_entry.dialog_id })
+        if dialog_read_entry == nil or dialog_read_entry.last_read_at ~= saga_entry.read_at then
+            return 'outdated'
+        end
+        if saga_entry.previous_last_read_at == nil then
             box.space.dialog_reads:delete({ saga_entry.user_id, saga_entry.dialog_id })
         else
             box.space.dialog_reads:replace({
                 saga_entry.user_id,
                 saga_entry.dialog_id,
-                saga_entry.last_read_at
+                saga_entry.previous_last_read_at
             })
         end
     end
@@ -171,6 +177,7 @@ function(user_id, dialog_id)
         user_id,
         dialog_id,
         old_last_read_at,
+        read_at,
         -unread_count,
         require('datetime').now():add({ sec = ]] .. sagaRetryDelaySeconds .. [[ })
     })
