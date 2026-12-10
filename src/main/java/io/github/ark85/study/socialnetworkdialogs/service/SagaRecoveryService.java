@@ -1,12 +1,16 @@
 package io.github.ark85.study.socialnetworkdialogs.service;
 
 import io.github.ark85.study.socialnetworkdialogs.configuration.JwtAuthenticationFilter;
+import io.github.ark85.study.socialnetworkdialogs.configuration.RequestIdFilter;
 import io.github.ark85.study.socialnetworkdialogs.model.SagaEntry;
 import io.github.ark85.study.socialnetworkdialogs.model.SagaStatus;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+
+import java.util.UUID;
 
 @Service
 @AllArgsConstructor
@@ -18,6 +22,7 @@ public class SagaRecoveryService {
 
     @Scheduled(fixedDelayString = "${saga.recovery-interval}")
     public void retryIncompleteSagas() {
+        MDC.put(RequestIdFilter.MDC_KEY, UUID.randomUUID().toString());
         try {
             String authorization = JwtAuthenticationFilter.BEARER_PREFIX + jwtService.generateToken("saga-recovery");
             SagaEntry sagaEntry = sagaService.takeSagaForRetry();
@@ -27,6 +32,8 @@ public class SagaRecoveryService {
             }
         } catch (RuntimeException exception) {
             log.error("Stopped saga retry until the next run", exception);
+        } finally {
+            MDC.remove(RequestIdFilter.MDC_KEY);
         }
     }
 
