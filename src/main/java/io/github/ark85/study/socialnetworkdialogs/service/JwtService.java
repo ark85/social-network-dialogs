@@ -10,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Date;
 
@@ -18,9 +19,19 @@ import java.util.Date;
 public class JwtService {
 
     private final SecretKey secretKey;
+    private final Duration accessTokenTtl;
 
     public JwtService(JwtProperties jwtProperties) {
         this.secretKey = Keys.hmacShaKeyFor(Decoders.BASE64.decode(jwtProperties.getSecret()));
+        this.accessTokenTtl = jwtProperties.getAccessTokenTtl();
+    }
+
+    public String generateToken(String subject) {
+        return Jwts.builder()
+                .subject(subject)
+                .expiration(Date.from(Instant.now().plus(accessTokenTtl)))
+                .signWith(secretKey)
+                .compact();
     }
 
     public Jws<Claims> parseToken(String token) {

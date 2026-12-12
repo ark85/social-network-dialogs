@@ -17,8 +17,8 @@ import java.util.UUID;
 @Slf4j
 public class RequestIdFilter extends OncePerRequestFilter {
 
-    private static final String HEADER_NAME = "X-Request-Id";
-    private static final String MDC_KEY = "requestId";
+    public static final String HEADER_NAME = "X-Request-Id";
+    public static final String MDC_KEY = "requestId";
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {

@@ -10,5 +10,5 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 public class DialogMessageSendResponse {
-    UUID id;
+    private UUID id;
 }

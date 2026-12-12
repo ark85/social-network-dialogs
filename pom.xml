@@ -29,6 +29,7 @@
 	<properties>
 		<java.version>26</java.version>
 		<springdoc.version>3.0.3</springdoc.version>
+		<spring.openfeign.version>5.0.4</spring.openfeign.version>
 		<jjwt.version>0.13.0</jjwt.version>
 		<tarantool-client.version>1.7.1</tarantool-client.version>
 	</properties>
@@ -94,6 +95,12 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-test</artifactId>
 			<scope>test</scope>
+		</dependency>
+
+		<dependency>
+			<groupId>org.springframework.cloud</groupId>
+			<artifactId>spring-cloud-starter-openfeign</artifactId>
+			<version>${spring.openfeign.version}</version>
 		</dependency>
 	</dependencies>
 
